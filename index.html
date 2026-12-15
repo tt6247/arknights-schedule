@@ -237,12 +237,12 @@
         <div class="overflow-x-auto pb-3">
           <div id="timeline-canvas" class="min-w-[820px] relative select-none">
             <!-- 月份刻度头部 -->
-            <div id="timeline-months" class="grid grid-cols-6 border-b border-rhodes-border pb-2 mb-3 text-xs font-mono text-slate-400">
+            <div id="timeline-months" class="grid grid-cols-6 border-b border-rhodes-border pb-2 mb-1 text-xs font-mono text-slate-400">
               <!-- JS 填充 -->
             </div>
 
-            <!-- 轨道区域 -->
-            <div class="relative">
+            <!-- 轨道区域（顶部预留 pt-7 给今日日期标签，避免遮挡轨道名称） -->
+            <div class="relative pt-7">
               <!-- 背景月份辅助竖线 -->
               <div class="absolute inset-0 grid grid-cols-6 pointer-events-none">
                 <div class="border-r border-rhodes-border/40"></div>
@@ -255,7 +255,7 @@
 
               <!-- 今日动态竖向虚线标记 -->
               <div id="today-marker" class="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center">
-                <div id="today-marker-label" class="px-2 py-0.5 rounded bg-rhodes-cyan text-slate-950 font-mono text-[10px] font-bold shadow-lg shadow-cyan-500/30 whitespace-nowrap -translate-y-1">
+                <div id="today-marker-label" class="mt-0.5 px-2 py-0.5 rounded bg-rhodes-cyan text-slate-950 font-mono text-[10px] font-bold shadow-lg shadow-cyan-500/30 whitespace-nowrap">
                   今日 --
                 </div>
                 <div class="w-px flex-1 border-l-2 border-dashed border-rhodes-cyan/90"></div>
@@ -650,7 +650,10 @@
         const displayTag = ev.cardTag || TYPE_META[ev.type].label;
         const displayUp = getCardUpText(ev);
         const upPrefix = (ev.type === 'limited' || ev.type === 'collab') && ev.priority ? '限定 UP' : '当期 UP';
-        const srvStatusText = status === '确认' ? `${srvTag} 确认` : `${srvTag} 预计`;
+        const confirmedIcon = `<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="rgba(16,185,129,0.18)" stroke="currentColor" stroke-width="1.4"/><path d="M4.75 8.25L7 10.5L11.25 5.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const srvStatusHtml = status === '确认'
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono ${srv === 'tw' ? 'text-rhodes-cyan/90' : 'text-indigo-300/90'}">${srvTag} 确认${confirmedIcon}</span>`
+          : `<span class="text-[11px] font-mono ${srv === 'tw' ? 'text-rhodes-cyan/80' : 'text-indigo-300/80'}">${srvTag} 预计</span>`;
 
         // 根据开始/结束日期动态展示状态
         let statusTop = 'T-Minus';
@@ -682,7 +685,7 @@
             <div class="space-y-1.5 min-w-0">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${theme.badge}">${displayTag}</span>
-                <span class="text-[11px] font-mono ${srv === 'tw' ? 'text-rhodes-cyan/80' : 'text-indigo-300/80'}">${srvStatusText}</span>
+                ${srvStatusHtml}
               </div>
               <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors" title="${displayName}">「${displayName}」</div>
               ${displayUp ? `<div class="text-xs text-slate-300 truncate" title="${upPrefix}：${displayUp}"><span class="text-[10px] font-mono font-semibold ${theme.num} mr-1.5">${upPrefix}</span>${displayUp}</div>` : ''}
