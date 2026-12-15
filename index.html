@@ -391,26 +391,48 @@
 
     const EVENTS = [
       {
-        id: 'mh-pre',
-        title: '魔物猎人联动 / 12月前置档期',
-        shortTitle: '魔物猎人联动 / 前置',
+        id: 'tw-mh-collab',
+        title: '魔物猎人联动（12月前置档期）',
+        shortTitle: '魔物猎人联动',
         hideUp: true,
         type: 'collab',
-        typeDisplay: '联动 / 前置',
+        typeDisplay: '联动限定',
         priority: false,
-        operators: ['魔物猎人联动(TW)', '故事集 Bolívar Diagnosed(EN)'],
-        highlights: '台服处于版本日程 #7 魔物猎人联动档期；国际服处于故事集「Bolívar Diagnosed」等前置档期',
+        operators: ['魔物猎人联动当期干员'],
+        highlights: '台服处于版本日程 #7 魔物猎人联动档期',
         cnDate: '已完成前置进度',
         cnStatus: '确认',
         twStart: '2026-12-05',
         twEnd: '2026-12-19',
         twNote: '官方日程 #7',
         twStatus: '确认',
+        enStart: null,
+        enEnd: null,
+        enNote: '',
+        enStatus: '',
+        advice: '台服玩家注意控制手头资源，避免在夏活前耗尽合成玉。'
+      },
+      {
+        id: 'en-bolivar-diagnosed',
+        title: '故事集「Bolívar Diagnosed」（12月前置档期）',
+        shortTitle: 'Bolívar Diagnosed',
+        hideUp: true,
+        type: 'sidestory',
+        typeDisplay: '故事集 / 常驻',
+        priority: false,
+        operators: ['故事集当期干员'],
+        highlights: '国际服处于故事集「Bolívar Diagnosed」前置档期',
+        cnDate: '已完成前置进度',
+        cnStatus: '确认',
+        twStart: null,
+        twEnd: null,
+        twNote: '',
+        twStatus: '',
         enStart: '2026-12-10',
         enEnd: '2026-12-24',
         enNote: '官方公告',
         enStatus: '确认',
-        advice: '台服玩家注意控制手头资源，避免在夏活前耗尽合成玉。'
+        advice: '国际服周年庆前的前置故事集档期，建议保留合成玉备战后续限定池。'
       },
       {
         id: 'miuyin',
@@ -581,6 +603,10 @@
     // 3. 渲染函数
     // =========================================================================
 
+    function hasServerSchedule(ev, srv) {
+      return srv === 'tw' ? Boolean(ev.twStart && ev.twEnd) : Boolean(ev.enStart && ev.enEnd);
+    }
+
     function getCardUpText(ev) {
       if (ev.hideUp || !Array.isArray(ev.operators)) return '';
       return ev.operators
@@ -619,7 +645,7 @@
       };
 
       const pool = EVENTS
-        .filter(ev => state.countdownMode === 'all' || ev.priority)
+        .filter(ev => hasServerSchedule(ev, srv) && (state.countdownMode === 'all' || ev.priority))
         .map(ev => {
           const startDate = srv === 'tw' ? ev.twStart : ev.enStart;
           const endDate = srv === 'tw' ? ev.twEnd : ev.enEnd;
@@ -733,6 +759,8 @@
     function getFilteredEvents() {
       return EVENTS.filter(ev => {
         if (state.type !== 'all' && ev.type !== state.type) return false;
+        if (state.server === 'tw' && !hasServerSchedule(ev, 'tw')) return false;
+        if (state.server === 'en' && !hasServerSchedule(ev, 'en')) return false;
         return true;
       });
     }
@@ -747,7 +775,8 @@
 
       const renderTrackBars = (serverKey, containerId) => {
         const container = document.getElementById(containerId);
-        container.innerHTML = filtered.map((ev, idx) => {
+        const serverEvents = filtered.filter(ev => hasServerSchedule(ev, serverKey));
+        container.innerHTML = serverEvents.map((ev, idx) => {
           const startStr = serverKey === 'tw' ? ev.twStart : ev.enStart;
           const endStr = serverKey === 'tw' ? ev.twEnd : ev.enEnd;
           const left = getPercent(startStr);
@@ -813,22 +842,24 @@
               <div class="text-sm font-mono font-semibold text-slate-200">${ev.cnDate}</div>
             </div>
 
-            <div class="rounded-xl bg-rhodes-bg border border-cyan-500/30 p-3.5 space-y-1.5">
+            <div class="rounded-xl bg-rhodes-bg border ${hasServerSchedule(ev, 'tw') ? 'border-cyan-500/30' : 'border-rhodes-border/60 opacity-75'} p-3.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-mono font-bold text-rhodes-cyan">繁中台服 (TW)</span>
-                ${getStatusBadge(ev.twStatus)}
+                ${hasServerSchedule(ev, 'tw') ? getStatusBadge(ev.twStatus) : '<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-500 border border-rhodes-border">无此档期</span>'}
               </div>
-              <div class="text-sm font-mono font-semibold text-white">${ev.twStart} ~ ${ev.twEnd}</div>
-              <div class="text-[11px] text-slate-400">${ev.twNote}</div>
+              ${hasServerSchedule(ev, 'tw')
+                ? `<div class="text-sm font-mono font-semibold text-white">${ev.twStart} ~ ${ev.twEnd}</div><div class="text-[11px] text-slate-400">${ev.twNote}</div>`
+                : '<div class="text-sm font-mono text-slate-500">—</div><div class="text-[11px] text-slate-500">该服不包含此档期</div>'}
             </div>
 
-            <div class="rounded-xl bg-rhodes-bg border border-indigo-500/30 p-3.5 space-y-1.5">
+            <div class="rounded-xl bg-rhodes-bg border ${hasServerSchedule(ev, 'en') ? 'border-indigo-500/30' : 'border-rhodes-border/60 opacity-75'} p-3.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-mono font-bold text-indigo-300">英文国际服 (EN)</span>
-                ${getStatusBadge(ev.enStatus)}
+                ${hasServerSchedule(ev, 'en') ? getStatusBadge(ev.enStatus) : '<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-500 border border-rhodes-border">无此档期</span>'}
               </div>
-              <div class="text-sm font-mono font-semibold text-white">${ev.enStart} ~ ${ev.enEnd}</div>
-              <div class="text-[11px] text-slate-400">${ev.enNote}</div>
+              ${hasServerSchedule(ev, 'en')
+                ? `<div class="text-sm font-mono font-semibold text-white">${ev.enStart} ~ ${ev.enEnd}</div><div class="text-[11px] text-slate-400">${ev.enNote}</div>`
+                : '<div class="text-sm font-mono text-slate-500">—</div><div class="text-[11px] text-slate-500">该服不包含此档期</div>'}
             </div>
           </div>
 
@@ -888,14 +919,14 @@
               <div class="mt-1">${getStatusBadge(ev.cnStatus)}</div>
             </td>
             <td class="py-3.5 px-3 font-mono text-xs text-slate-200 whitespace-nowrap" style="display: ${showTW ? '' : 'none'}">
-              <div>${ev.twStart}</div>
-              <div class="text-slate-400">~ ${ev.twEnd}</div>
-              <div class="mt-1">${getStatusBadge(ev.twStatus)}</div>
+              ${hasServerSchedule(ev, 'tw')
+                ? `<div>${ev.twStart}</div><div class="text-slate-400">~ ${ev.twEnd}</div><div class="mt-1">${getStatusBadge(ev.twStatus)}</div>`
+                : '<span class="text-slate-500">—</span>'}
             </td>
             <td class="py-3.5 px-3 font-mono text-xs text-slate-200 whitespace-nowrap" style="display: ${showEN ? '' : 'none'}">
-              <div>${ev.enStart}</div>
-              <div class="text-slate-400">~ ${ev.enEnd}</div>
-              <div class="mt-1">${getStatusBadge(ev.enStatus)}</div>
+              ${hasServerSchedule(ev, 'en')
+                ? `<div>${ev.enStart}</div><div class="text-slate-400">~ ${ev.enEnd}</div><div class="mt-1">${getStatusBadge(ev.enStatus)}</div>`
+                : '<span class="text-slate-500">—</span>'}
             </td>
             <td class="py-3.5 px-4 text-xs text-slate-300 max-w-[240px] leading-relaxed">${ev.advice}</td>
           </tr>
@@ -953,9 +984,14 @@
       if (s === 'tw' || s === 'en') {
         state.countdownServer = s;
       }
+      const filtered = getFilteredEvents();
+      if (filtered.length > 0 && !filtered.some(e => e.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+      }
       updateControlsUI();
       renderCountdowns();
       renderTimeline();
+      renderDetailPanel();
       renderTable();
     }
 
@@ -990,7 +1026,11 @@
     }
 
     function selectEventAndJump(id) {
+      const ev = EVENTS.find(e => e.id === id);
       state.type = 'all';
+      if (ev && state.server !== 'all' && !hasServerSchedule(ev, state.server)) {
+        state.server = 'all';
+      }
       state.view = 'timeline';
       state.selectedId = id;
       updateControlsUI();
@@ -1003,11 +1043,14 @@
     // Tooltip 逻辑
     function showTooltip(e, id, serverKey) {
       const ev = EVENTS.find(item => item.id === id);
-      if (!ev) return;
+      if (!ev || !hasServerSchedule(ev, serverKey)) return;
       const meta = TYPE_META[ev.type];
       const range = serverKey === 'tw' ? `${ev.twStart} ~ ${ev.twEnd}` : `${ev.enStart} ~ ${ev.enEnd}`;
       const status = serverKey === 'tw' ? ev.twStatus : ev.enStatus;
       const srvLabel = serverKey === 'tw' ? '台服 (TW)' : '国际服 (EN)';
+      const subLine = !ev.hideUp && ev.operators && ev.operators.length
+        ? `<div class="text-slate-300 text-[11px]">UP: ${ev.operators.join(' / ')}</div>`
+        : `<div class="text-slate-400 text-[11px]">${ev.highlights}</div>`;
 
       const tooltip = document.getElementById('floating-tooltip');
       document.getElementById('tooltip-content').innerHTML = `
@@ -1016,7 +1059,7 @@
           <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${meta.badge}">${meta.short}</span>
         </div>
         <div class="font-mono text-[11px] text-rhodes-cyan">${srvLabel}: ${range} 【${status}】</div>
-        <div class="text-slate-300 text-[11px]">UP: ${ev.operators.join(' / ')}</div>
+        ${subLine}
       `;
       tooltip.classList.remove('hidden');
       moveTooltip(e);
