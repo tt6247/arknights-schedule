@@ -584,7 +584,7 @@
     const state = {
       view: 'timeline',           // 'timeline' | 'table'
       server: 'all',              // 'all' | 'tw' | 'en'
-      type: 'all',                // 'all' | 'limited' | 'collab' | 'sidestory' | 'rerun'
+      type: 'all',                // 'all' | 'limited' | 'collab' | 'sidestory' | 'story' | 'rerun'
       countdownMode: 'priority',  // 'priority' | 'all'
       countdownServer: 'tw',      // 'tw' | 'en'
       selectedId: 'summer-angelina'
@@ -793,6 +793,10 @@
       const renderTrackBars = (serverKey, containerId) => {
         const container = document.getElementById(containerId);
         const serverEvents = filtered.filter(ev => hasServerSchedule(ev, serverKey));
+        if (serverEvents.length === 0) {
+          container.innerHTML = `<div class="h-full flex items-center justify-center text-xs font-mono text-slate-500">当前筛选条件下该服暂无匹配活动</div>`;
+          return;
+        }
         container.innerHTML = serverEvents.map((ev, idx) => {
           const startStr = serverKey === 'tw' ? ev.twStart : ev.enStart;
           const endStr = serverKey === 'tw' ? ev.twEnd : ev.enEnd;
@@ -826,9 +830,24 @@
 
     // 渲染下方详情面板
     function renderDetailPanel() {
-      const ev = EVENTS.find(e => e.id === state.selectedId) || EVENTS[0];
-      const meta = TYPE_META[ev.type];
+      const filtered = getFilteredEvents();
       const panel = document.getElementById('detail-panel');
+
+      if (filtered.length === 0) {
+        panel.innerHTML = `
+          <div class="py-6 text-center space-y-2.5">
+            <div class="text-xs font-mono uppercase tracking-widest text-slate-500">PRTS // NO MATCHING RECORDS</div>
+            <p class="text-sm text-slate-300">当前筛选条件下暂无匹配活动</p>
+            <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rhodes-bg text-rhodes-cyan border border-cyan-500/40 hover:bg-cyan-500/15 transition-colors">
+              重置筛选条件
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const ev = filtered.find(e => e.id === state.selectedId) || filtered[0];
+      const meta = TYPE_META[ev.type];
 
       panel.innerHTML = `
         <div class="absolute top-0 left-0 w-1.5 h-full" style="background-color: ${meta.accent}"></div>
@@ -908,6 +927,21 @@
       document.getElementById('th-en').style.display = showEN ? '' : 'none';
 
       const tbody = document.getElementById('table-body');
+      if (filtered.length === 0) {
+        const colSpan = 5 + (showTW ? 1 : 0) + (showEN ? 1 : 0);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${colSpan}" class="py-10 text-center space-y-2">
+              <div class="text-xs font-mono uppercase tracking-widest text-slate-500">PRTS // NO MATCHING RECORDS</div>
+              <div class="text-sm text-slate-400">当前筛选条件下暂无匹配活动</div>
+              <button onclick="resetFilters()" class="mt-1 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rhodes-bg text-rhodes-cyan border border-cyan-500/40 hover:bg-cyan-500/15 transition-colors">
+                重置筛选条件
+              </button>
+            </td>
+          </tr>
+        `;
+        return;
+      }
       tbody.innerHTML = filtered.map(ev => {
         const meta = TYPE_META[ev.type];
         const rowHighlight = ev.type === 'limited'
@@ -1032,6 +1066,19 @@
         state.selectedId = filtered[0].id;
       }
       updateControlsUI();
+      renderTimeline();
+      renderDetailPanel();
+      renderTable();
+    }
+
+    function resetFilters() {
+      state.server = 'all';
+      state.type = 'all';
+      if (!EVENTS.some(e => e.id === state.selectedId)) {
+        state.selectedId = EVENTS[0].id;
+      }
+      updateControlsUI();
+      renderCountdowns();
       renderTimeline();
       renderDetailPanel();
       renderTable();
