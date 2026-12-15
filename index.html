@@ -393,7 +393,8 @@
       {
         id: 'mh-pre',
         title: '魔物猎人联动 / 12月前置档期',
-        shortTitle: '魔猎联动 / 前置',
+        shortTitle: '魔物猎人联动 / 前置',
+        hideUp: true,
         type: 'collab',
         typeDisplay: '联动 / 前置',
         priority: false,
@@ -414,7 +415,7 @@
       {
         id: 'miuyin',
         title: '【确定性混沌】谬因常驻池',
-        shortTitle: '谬因常驻池',
+        shortTitle: '确定性混沌',
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
         priority: false,
@@ -456,8 +457,7 @@
       {
         id: 'summer-angelina',
         title: '2026夏日嘉年华「直到大地变成一颗酸橙」/【车辙与风的归所】',
-        shortTitle: '夏活 · 予愿安洁莉娜',
-        cardName: '予愿安洁莉娜',
+        shortTitle: '直到大地变成一颗酸橙',
         cardTag: '夏季限定',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
@@ -479,8 +479,7 @@
       {
         id: 'p3r-collab',
         title: '【明日方舟×女神异闻录3 Reload】联动「月行水上」/【圣城春日学生寻访】',
-        shortTitle: 'P3R联动 · 结城理',
-        cardName: '结城理 (P3R)',
+        shortTitle: '月行水上',
         cardTag: '联动限定',
         type: 'collab',
         typeDisplay: '联动限定（高优先）',
@@ -502,7 +501,8 @@
       {
         id: 'yesterday-sea',
         title: 'SideStory「昨日海」',
-        shortTitle: 'SideStory 昨日海',
+        shortTitle: '昨日海',
+        hideUp: true,
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
         priority: false,
@@ -523,8 +523,7 @@
       {
         id: 'thankyou-talulah',
         title: '2026感谢庆典「时间啊，向前！」/【将雪投火】',
-        shortTitle: '感谢庆典 · 塔露拉',
-        cardName: '塔露拉',
+        shortTitle: '时间啊，向前！',
         cardTag: '感谢庆典限定',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
@@ -582,6 +581,15 @@
     // 3. 渲染函数
     // =========================================================================
 
+    function getCardUpText(ev) {
+      if (ev.hideUp || !Array.isArray(ev.operators)) return '';
+      return ev.operators
+        .filter(op => !op.includes('活动赠送'))
+        .map(op => op.replace(/\s*\([^)]*\)/g, '').trim())
+        .filter(Boolean)
+        .join(' / ');
+    }
+
     // 渲染顶部 3 张动态倒计时卡片（自动从 EVENTS 筛选，过期自动顺延递补）
     function renderCountdowns() {
       const srv = state.countdownServer; // 'tw' | 'en'
@@ -638,8 +646,10 @@
       const container = document.getElementById('countdown-grid');
       container.innerHTML = targets.map(({ ev, startDate, endDate, status, daysToStart, daysToEnd }) => {
         const theme = cardThemes[ev.type] || cardThemes.limited;
-        const displayName = ev.cardName || ev.shortTitle;
+        const displayName = ev.shortTitle;
         const displayTag = ev.cardTag || TYPE_META[ev.type].label;
+        const displayUp = getCardUpText(ev);
+        const upPrefix = (ev.type === 'limited' || ev.type === 'collab') && ev.priority ? '限定 UP' : '当期 UP';
         const srvStatusText = status === '确认' ? `${srvTag} 确认` : `${srvTag} 预计`;
 
         // 根据开始/结束日期动态展示状态
@@ -674,8 +684,9 @@
                 <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${theme.badge}">${displayTag}</span>
                 <span class="text-[11px] font-mono ${srv === 'tw' ? 'text-rhodes-cyan/80' : 'text-indigo-300/80'}">${srvStatusText}</span>
               </div>
-              <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors">「${displayName}」</div>
-              <div class="text-xs font-mono text-slate-400">${dateLine}</div>
+              <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors" title="${displayName}">「${displayName}」</div>
+              ${displayUp ? `<div class="text-xs text-slate-300 truncate" title="${upPrefix}：${displayUp}"><span class="text-[10px] font-mono font-semibold ${theme.num} mr-1.5">${upPrefix}</span>${displayUp}</div>` : ''}
+              <div class="text-[11px] font-mono text-slate-400">${dateLine}</div>
             </div>
             <div class="text-right shrink-0 pl-3 border-l border-rhodes-border">
               <div class="text-[10px] font-mono text-slate-500 uppercase">${statusTop}</div>
