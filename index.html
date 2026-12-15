@@ -393,8 +393,7 @@
       {
         id: 'mh-pre',
         title: '魔物猎人联动 / 12月前置档期',
-        shortTitle: '魔猎联动 / 前置',
-        cardName: '魔物猎人联动 / 前置',
+        shortTitle: '魔物猎人联动 / 前置',
         cardUp: '魔物猎人联动(TW) / 故事集(EN)',
         type: 'collab',
         typeDisplay: '联动 / 前置',
@@ -416,8 +415,7 @@
       {
         id: 'miuyin',
         title: '【确定性混沌】谬因常驻池',
-        shortTitle: '谬因常驻池',
-        cardName: '确定性混沌',
+        shortTitle: '确定性混沌',
         cardUp: '谬因 (6★)',
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
@@ -440,7 +438,6 @@
         id: 'jiushen-rerun',
         title: 'SideStory「永不落幕·复刻」/ 酒神复刻池',
         shortTitle: '永不落幕·复刻',
-        cardName: '永不落幕·复刻',
         cardUp: '酒神 (6★ 复刻)',
         type: 'rerun',
         typeDisplay: '复刻活动',
@@ -462,10 +459,9 @@
       {
         id: 'summer-angelina',
         title: '2026夏日嘉年华「直到大地变成一颗酸橙」/【车辙与风的归所】',
-        shortTitle: '夏活 · 予愿安洁莉娜',
-        cardName: '直到大地变成一颗酸橙',
+        shortTitle: '直到大地变成一颗酸橙',
         cardTag: '夏季限定',
-        cardUp: '予愿安洁莉娜 (6★ 限定)',
+        cardUp: '予愿安洁莉娜 / 珊比',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -486,10 +482,9 @@
       {
         id: 'p3r-collab',
         title: '【明日方舟×女神异闻录3 Reload】联动「月行水上」/【圣城春日学生寻访】',
-        shortTitle: 'P3R联动 · 结城理',
-        cardName: '月行水上',
+        shortTitle: '月行水上',
         cardTag: '联动限定',
-        cardUp: '结城理 (6★ 联动限定)',
+        cardUp: '结城理 / 埃癸斯 / 岳羽由加莉',
         type: 'collab',
         typeDisplay: '联动限定（高优先）',
         priority: true,
@@ -510,8 +505,7 @@
       {
         id: 'yesterday-sea',
         title: 'SideStory「昨日海」',
-        shortTitle: 'SideStory 昨日海',
-        cardName: '昨日海',
+        shortTitle: '昨日海',
         cardUp: '当期常驻 6★ 干员',
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
@@ -533,10 +527,9 @@
       {
         id: 'thankyou-talulah',
         title: '2026感谢庆典「时间啊，向前！」/【将雪投火】',
-        shortTitle: '感谢庆典 · 塔露拉',
-        cardName: '时间啊，向前！',
+        shortTitle: '时间啊，向前！',
         cardTag: '感谢庆典限定',
-        cardUp: '塔露拉 (6★ 限定)',
+        cardUp: '塔露拉 / 冻河',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -649,7 +642,7 @@
       const container = document.getElementById('countdown-grid');
       container.innerHTML = targets.map(({ ev, startDate, endDate, status, daysToStart, daysToEnd }) => {
         const theme = cardThemes[ev.type] || cardThemes.limited;
-        const displayName = ev.cardName || ev.shortTitle;
+        const displayName = ev.shortTitle;
         const displayTag = ev.cardTag || TYPE_META[ev.type].label;
         const displayUp = ev.cardUp || (ev.operators && ev.operators[0]) || '';
         const upPrefix = (ev.type === 'limited' || ev.type === 'collab') && ev.priority ? '限定 UP' : '当期 UP';
