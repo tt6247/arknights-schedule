@@ -149,6 +149,9 @@
             <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-blue"></span>SideStory / 常驻
           </span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
+            <span class="w-2.5 h-2.5 rounded-sm bg-teal-500"></span>故事集
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
             <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-purple"></span>复刻活动
           </span>
         </div>
@@ -217,6 +220,7 @@
           <button data-type="limited" onclick="setTypeFilter('limited')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">限定池</button>
           <button data-type="collab" onclick="setTypeFilter('collab')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">联动限定</button>
           <button data-type="sidestory" onclick="setTypeFilter('sidestory')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">SideStory</button>
+          <button data-type="story" onclick="setTypeFilter('story')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">故事集</button>
           <button data-type="rerun" onclick="setTypeFilter('rerun')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">复刻活动</button>
         </div>
       </div>
@@ -379,6 +383,14 @@
         badge: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
         accent: '#3b82f6'
       },
+      story: {
+        label: '故事集',
+        short: '故事集',
+        bg: 'bg-teal-500/85',
+        border: 'border-teal-400',
+        badge: 'bg-teal-500/15 text-teal-300 border-teal-500/40',
+        accent: '#14b8a6'
+      },
       rerun: {
         label: '复刻活动',
         short: '复刻',
@@ -398,7 +410,7 @@
         type: 'collab',
         typeDisplay: '联动限定',
         priority: false,
-        operators: ['魔物猎人联动当期干员'],
+        operators: [],
         highlights: '台服处于版本日程 #7 魔物猎人联动档期',
         cnDate: '已完成前置进度',
         cnStatus: '确认',
@@ -417,10 +429,10 @@
         title: '故事集「Bolívar Diagnosed」（12月前置档期）',
         shortTitle: 'Bolívar Diagnosed',
         hideUp: true,
-        type: 'sidestory',
-        typeDisplay: '故事集 / 常驻',
+        type: 'story',
+        typeDisplay: '故事集',
         priority: false,
-        operators: ['故事集当期干员'],
+        operators: [],
         highlights: '国际服处于故事集「Bolívar Diagnosed」前置档期',
         cnDate: '已完成前置进度',
         cnStatus: '确认',
@@ -528,7 +540,7 @@
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
         priority: false,
-        operators: ['当期常驻 6★ 干员'],
+        operators: [],
         highlights: '联动与感谢庆典之间的常驻大型活动',
         cnDate: '2026-10-09 ~ 2026-10-30',
         cnStatus: '确认',
@@ -636,6 +648,11 @@
           border: 'hover:border-blue-400/60',
           badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
           num: 'text-blue-400'
+        },
+        story: {
+          border: 'hover:border-teal-400/60',
+          badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+          num: 'text-teal-400'
         },
         rerun: {
           border: 'hover:border-purple-400/60',
@@ -825,11 +842,12 @@
               </div>
               <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug">${ev.title}</h3>
             </div>
+            ${!ev.hideUp && ev.operators.length > 0 ? `
             <div class="flex flex-wrap gap-1.5 sm:justify-end">
               ${ev.operators.map(op => `
                 <span class="px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border text-xs font-semibold text-slate-200">${op}</span>
               `).join('')}
-            </div>
+            </div>` : ''}
           </div>
 
           <!-- 三服时间对比卡片 -->
@@ -910,9 +928,9 @@
               <span class="px-2 py-0.5 rounded text-xs font-mono border ${meta.badge}">${meta.short}</span>
             </td>
             <td class="py-3.5 px-3">
-              <div class="flex flex-wrap gap-1 max-w-[200px]">
-                ${ev.operators.map(op => `<span class="px-1.5 py-0.5 rounded bg-rhodes-bg border border-rhodes-border text-[11px] text-slate-300">${op}</span>`).join('')}
-              </div>
+              ${!ev.hideUp && ev.operators.length > 0
+                ? `<div class="flex flex-wrap gap-1 max-w-[200px]">${ev.operators.map(op => `<span class="px-1.5 py-0.5 rounded bg-rhodes-bg border border-rhodes-border text-[11px] text-slate-300">${op}</span>`).join('')}</div>`
+                : '<span class="text-slate-500 font-mono text-xs">—</span>'}
             </td>
             <td class="py-3.5 px-3 font-mono text-xs text-slate-300">
               <div>${ev.cnDate}</div>
