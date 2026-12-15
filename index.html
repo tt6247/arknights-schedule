@@ -154,8 +154,30 @@
         </div>
       </div>
 
-      <!-- 顶部 3 张关键限定倒计时卡片 -->
-      <div id="countdown-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+      <!-- 顶部 3 张动态倒计时卡片控制条 -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <span class="w-1.5 h-4 rounded-full bg-rhodes-cyan"></span>
+          <span class="font-semibold text-slate-200 tracking-wide">倒计时追踪</span>
+          <span id="countdown-summary" class="text-[11px] text-slate-500">自动筛选近期节点 · 过期顺延</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 筛选范围切换 -->
+          <div class="inline-flex items-center gap-1 bg-rhodes-bg p-1 rounded-lg border border-rhodes-border">
+            <button data-cmode="priority" onclick="setCountdownMode('priority')" class="countdown-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium transition-all">高优限定</button>
+            <button data-cmode="all" onclick="setCountdownMode('all')" class="countdown-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium transition-all">全部活动</button>
+          </div>
+          <!-- 倒计时服务器切换 -->
+          <div class="inline-flex items-center gap-1 bg-rhodes-bg p-1 rounded-lg border border-rhodes-border">
+            <span class="text-[10px] font-mono text-slate-500 px-1.5 uppercase">SRV</span>
+            <button data-csrv="tw" onclick="setCountdownServer('tw')" class="countdown-server-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all">台服 TW</button>
+            <button data-csrv="en" onclick="setCountdownServer('en')" class="countdown-server-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all">国际服 EN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 顶部 3 张动态倒计时卡片 -->
+      <div id="countdown-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
         <!-- 由 JS 动态渲染 -->
       </div>
     </header>
@@ -435,6 +457,8 @@
         id: 'summer-angelina',
         title: '2026夏日嘉年华「直到大地变成一颗酸橙」/【车辙与风的归所】',
         shortTitle: '夏活 · 予愿安洁莉娜',
+        cardName: '予愿安洁莉娜',
+        cardTag: '夏季限定',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -456,6 +480,8 @@
         id: 'p3r-collab',
         title: '【明日方舟×女神异闻录3 Reload】联动「月行水上」/【圣城春日学生寻访】',
         shortTitle: 'P3R联动 · 结城理',
+        cardName: '结城理 (P3R)',
+        cardTag: '联动限定',
         type: 'collab',
         typeDisplay: '联动限定（高优先）',
         priority: true,
@@ -498,6 +524,8 @@
         id: 'thankyou-talulah',
         title: '2026感谢庆典「时间啊，向前！」/【将雪投火】',
         shortTitle: '感谢庆典 · 塔露拉',
+        cardName: '塔露拉',
+        cardTag: '感谢庆典限定',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -521,9 +549,11 @@
     // 2. 应用状态管理
     // =========================================================================
     const state = {
-      view: 'timeline',      // 'timeline' | 'table'
-      server: 'all',         // 'all' | 'tw' | 'en'
-      type: 'all',           // 'all' | 'limited' | 'collab' | 'sidestory' | 'rerun'
+      view: 'timeline',           // 'timeline' | 'table'
+      server: 'all',              // 'all' | 'tw' | 'en'
+      type: 'all',                // 'all' | 'limited' | 'collab' | 'sidestory' | 'rerun'
+      countdownMode: 'priority',  // 'priority' | 'all'
+      countdownServer: 'tw',      // 'tw' | 'en'
       selectedId: 'summer-angelina'
     };
 
@@ -552,49 +582,100 @@
     // 3. 渲染函数
     // =========================================================================
 
-    // 渲染顶部 3 张限定倒计时卡片
+    // 渲染顶部 3 张动态倒计时卡片（自动从 EVENTS 筛选，过期自动顺延递补）
     function renderCountdowns() {
-      const targets = [
-        { id: 'summer-angelina', name: '予愿安洁莉娜', tag: '夏季限定', date: '2027-01-25', color: 'rose' },
-        { id: 'p3r-collab', name: '结城理 (P3R)', tag: '联动限定', date: '2027-02-25', color: 'amber' },
-        { id: 'thankyou-talulah', name: '塔露拉', tag: '感谢庆典限定', date: '2027-04-28', color: 'rose' }
-      ];
+      const srv = state.countdownServer; // 'tw' | 'en'
+      const srvTag = srv === 'tw' ? 'TW' : 'EN';
+
+      const cardThemes = {
+        limited: {
+          border: 'hover:border-rose-400/60',
+          badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+          num: 'text-rose-400'
+        },
+        collab: {
+          border: 'hover:border-amber-400/60',
+          badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          num: 'text-amber-400'
+        },
+        sidestory: {
+          border: 'hover:border-blue-400/60',
+          badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+          num: 'text-blue-400'
+        },
+        rerun: {
+          border: 'hover:border-purple-400/60',
+          badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+          num: 'text-purple-400'
+        }
+      };
+
+      const pool = EVENTS
+        .filter(ev => state.countdownMode === 'all' || ev.priority)
+        .map(ev => {
+          const startDate = srv === 'tw' ? ev.twStart : ev.enStart;
+          const endDate = srv === 'tw' ? ev.twEnd : ev.enEnd;
+          const status = srv === 'tw' ? ev.twStatus : ev.enStatus;
+          const daysToStart = diffDays(TODAY_STR, startDate);
+          const daysToEnd = diffDays(TODAY_STR, endDate);
+          return { ev, startDate, endDate, status, daysToStart, daysToEnd };
+        });
+
+      // 未过期（尚未结束）的按开启时间升序优先；若不足 3 个则用最近结束的补足
+      const activeOrUpcoming = pool
+        .filter(item => item.daysToEnd >= 0)
+        .sort((a, b) => a.daysToStart - b.daysToStart);
+
+      const expired = pool
+        .filter(item => item.daysToEnd < 0)
+        .sort((a, b) => b.daysToStart - a.daysToStart);
+
+      const targets = activeOrUpcoming.slice(0, 3);
+      if (targets.length < 3) {
+        targets.push(...expired.slice(0, 3 - targets.length));
+      }
 
       const container = document.getElementById('countdown-grid');
-      container.innerHTML = targets.map(t => {
-        const days = diffDays(TODAY_STR, t.date);
-        const isAmber = t.color === 'amber';
-        const borderClass = isAmber ? 'hover:border-amber-400/60' : 'hover:border-rose-400/60';
-        const badgeClass = isAmber ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-        const numClass = isAmber ? 'text-amber-400' : 'text-rose-400';
+      container.innerHTML = targets.map(({ ev, startDate, endDate, status, daysToStart, daysToEnd }) => {
+        const theme = cardThemes[ev.type] || cardThemes.limited;
+        const displayName = ev.cardName || ev.shortTitle;
+        const displayTag = ev.cardTag || TYPE_META[ev.type].label;
+        const srvStatusText = status === '确认' ? `${srvTag} 确认` : `${srvTag} 预计`;
 
-        // 根据剩余天数动态展示状态
+        // 根据开始/结束日期动态展示状态
         let statusTop = 'T-Minus';
-        let statusMain = `${days}`;
+        let statusMain = `${daysToStart}`;
         let statusSub = '剩余天数';
-        let mainStyleClass = `text-2xl sm:text-3xl font-extrabold font-mono ${numClass} leading-none my-0.5`;
+        let mainStyleClass = `text-2xl sm:text-3xl font-extrabold font-mono ${theme.num} leading-none my-0.5`;
+        let dateLine = `${startDate.replace(/-/g, '/')} ${status === '确认' ? '开启' : '左右实装'}`;
 
-        if (days === 0) {
+        if (daysToStart === 0) {
           statusTop = 'TODAY';
           statusMain = '今日';
-          statusSub = '预计今日开启';
+          statusSub = status === '确认' ? '今日开启' : '预计今日开启';
           mainStyleClass = 'text-xl sm:text-2xl font-extrabold text-rhodes-cyan leading-none my-1';
-        } else if (days < 0) {
+        } else if (daysToStart < 0 && daysToEnd >= 0) {
+          statusTop = 'ACTIVE';
+          statusMain = '进行中';
+          statusSub = daysToEnd === 0 ? '今日结束' : `剩 ${daysToEnd} 天结束`;
+          mainStyleClass = 'text-lg sm:text-xl font-extrabold text-rhodes-cyan leading-none my-1';
+          dateLine = `${startDate.slice(5).replace('-', '/')} ~ ${endDate.slice(5).replace('-', '/')} 进行中`;
+        } else if (daysToEnd < 0) {
           statusTop = 'STATUS';
           statusMain = '已实装';
-          statusSub = '已过预测日期';
+          statusSub = '已过活动日期';
           mainStyleClass = 'text-lg sm:text-xl font-extrabold text-emerald-400 leading-none my-1';
         }
 
         return `
-          <button onclick="selectEventAndJump('${t.id}')" class="text-left group rounded-xl bg-rhodes-bg/90 border border-rhodes-border ${borderClass} p-4 transition-all hover:-translate-y-0.5 flex items-center justify-between gap-3">
+          <button onclick="selectEventAndJump('${ev.id}')" class="text-left group rounded-xl bg-rhodes-bg/90 border border-rhodes-border ${theme.border} p-4 transition-all hover:-translate-y-0.5 flex items-center justify-between gap-3">
             <div class="space-y-1.5 min-w-0">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${badgeClass}">${t.tag}</span>
-                <span class="text-[11px] font-mono text-slate-500">TW 预计</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${theme.badge}">${displayTag}</span>
+                <span class="text-[11px] font-mono ${srv === 'tw' ? 'text-rhodes-cyan/80' : 'text-indigo-300/80'}">${srvStatusText}</span>
               </div>
-              <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors">「${t.name}」</div>
-              <div class="text-xs font-mono text-slate-400">${t.date.replace(/-/g, '/')} 左右实装</div>
+              <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors">「${displayName}」</div>
+              <div class="text-xs font-mono text-slate-400">${dateLine}</div>
             </div>
             <div class="text-right shrink-0 pl-3 border-l border-rhodes-border">
               <div class="text-[10px] font-mono text-slate-500 uppercase">${statusTop}</div>
@@ -830,6 +911,19 @@
         const active = btn.dataset.type === state.type;
         btn.className = `type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${active ? 'bg-rhodes-elevated text-white border border-slate-500/50' : 'text-slate-400 hover:text-slate-200 border border-transparent'}`;
       });
+
+      document.querySelectorAll('.countdown-mode-btn').forEach(btn => {
+        const active = btn.dataset.cmode === state.countdownMode;
+        btn.className = `countdown-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${active ? 'bg-rhodes-elevated text-white border border-slate-500/50' : 'text-slate-400 hover:text-slate-200 border border-transparent'}`;
+      });
+
+      document.querySelectorAll('.countdown-server-btn').forEach(btn => {
+        const active = btn.dataset.csrv === state.countdownServer;
+        const activeStyle = btn.dataset.csrv === 'tw'
+          ? 'bg-cyan-500/15 text-rhodes-cyan border border-cyan-500/40'
+          : 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/40';
+        btn.className = `countdown-server-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all ${active ? activeStyle : 'text-slate-400 hover:text-slate-200 border border-transparent'}`;
+      });
     }
 
     // =========================================================================
@@ -842,9 +936,25 @@
 
     function setServerFilter(s) {
       state.server = s;
+      if (s === 'tw' || s === 'en') {
+        state.countdownServer = s;
+      }
       updateControlsUI();
+      renderCountdowns();
       renderTimeline();
       renderTable();
+    }
+
+    function setCountdownMode(mode) {
+      state.countdownMode = mode;
+      updateControlsUI();
+      renderCountdowns();
+    }
+
+    function setCountdownServer(srv) {
+      state.countdownServer = srv;
+      updateControlsUI();
+      renderCountdowns();
     }
 
     function setTypeFilter(t) {
