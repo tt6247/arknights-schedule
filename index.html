@@ -634,21 +634,6 @@
       }
     }
 
-    // 渲染时间轴月份刻度与今日线
-    function renderTimelineBase() {
-      const months = ['2026.12', '2027.01', '2027.02', '2027.03', '2027.04', '2027.05'];
-      document.getElementById('timeline-months').innerHTML = months.map(m => `
-        <div class="px-2 font-semibold flex items-center justify-between">
-          <span>${m}</span>
-        </div>
-      `).join('');
-
-      const todayPct = getPercent(TODAY_STR);
-      const marker = document.getElementById('today-marker');
-      marker.style.left = `${todayPct}%`;
-      marker.style.transform = 'translateX(-50%)';
-    }
-
     // 获取过滤后的事件
     function getFilteredEvents() {
       return EVENTS.filter(ev => {
