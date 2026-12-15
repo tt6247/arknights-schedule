@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>明日方舟 · 三服未来视排期终端 (2026.12 - 2027.05)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            rhodes: {
+              bg: '#0f1115',
+              card: '#171a21',
+              elevated: '#1e222b',
+              border: '#272c38',
+              cyan: '#22d3ee',
+              crimson: '#f43f5e',
+              amber: '#f59e0b',
+              purple: '#a855f7',
+              blue: '#3b82f6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 罗德岛战术终端背景纹理：细微点阵网格 + 顶部光晕 */
+    body {
+      background-color: #0f1115;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(244, 63, 94, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: #e2e8f0;
+    }
+
+    /* 工业斜线装饰纹理 */
+    .tactical-stripes {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.03),
+        rgba(255, 255, 255, 0.03) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #13161c;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3444;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f485e;
+    }
+
+    /* 时间轴事件条过渡效果 */
+    .timeline-bar {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .timeline-bar:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      z-index: 25;
+    }
+    .timeline-bar.selected {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 18px rgba(34, 211, 238, 0.45);
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-14">
+
+  <!-- 顶部终端状态条 -->
+  <div class="border-b border-rhodes-border bg-rhodes-card/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-rhodes-cyan font-semibold tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-rhodes-cyan animate-pulse"></span>
+          PRTS // RHODES ISLAND TERMINAL
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span class="hidden sm:inline text-slate-400">CLAIRVOYANCE MODULE v2.6</span>
+      </div>
+      <div class="flex items-center gap-2 text-slate-400">
+        <span>系统时间:</span>
+        <span id="live-system-date" class="px-2 py-0.5 rounded bg-cyan-500/15 text-rhodes-cyan border border-cyan-500/30 font-semibold">--</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- 顶部仪表盘 Header -->
+    <header class="rounded-2xl bg-rhodes-card border border-rhodes-border p-5 sm:p-6 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-rhodes-cyan uppercase tracking-widest">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Multi-Server Schedule Forecast
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            明日方舟 · 三服未来视排期终端 <span class="text-rhodes-cyan font-mono text-xl sm:text-2xl">(2026.12 - 2027.05)</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-3xl leading-relaxed">
+            当前设备日期 <span id="header-ref-date" class="text-slate-200 font-mono font-semibold">--</span>；陆服日期为官方已实装基准
+            <span class="inline-block px-1.5 py-0.5 text-[11px] font-mono rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">【确认】</span>，
+            台服与国际服日期为基于当前进度的排期测算
+            <span class="inline-block px-1.5 py-0.5 text-[11px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">【预测】</span>，实际请以各服官方公告为准。
+          </p>
+        </div>
+        <!-- 图例 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-crimson"></span>限定池
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-amber"></span>联动限定
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-blue"></span>SideStory / 常驻
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rhodes-purple"></span>复刻活动
+          </span>
+        </div>
+      </div>
+
+      <!-- 顶部 3 张关键限定倒计时卡片 -->
+      <div id="countdown-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </header>
+
+    <!-- 筛选控制栏 -->
+    <section class="rounded-2xl bg-rhodes-card border border-rhodes-border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- 视图切换 -->
+      <div class="inline-flex p-1 rounded-xl bg-rhodes-bg border border-rhodes-border self-start">
+        <button id="btn-view-timeline" onclick="setView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h14" />
+          </svg>
+          交互时间轴视图
+        </button>
+        <button id="btn-view-table" onclick="setView('table')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          三服对照表格视图
+        </button>
+      </div>
+
+      <!-- 过滤器组 -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- 服务器筛选 -->
+        <div class="flex items-center gap-1.5 bg-rhodes-bg p-1 rounded-xl border border-rhodes-border">
+          <span class="text-[11px] font-mono text-slate-500 px-2 uppercase">Server</span>
+          <button data-server="all" onclick="setServerFilter('all')" class="server-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">全部</button>
+          <button data-server="tw" onclick="setServerFilter('tw')" class="server-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">仅台服 (TW)</button>
+          <button data-server="en" onclick="setServerFilter('en')" class="server-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">仅国际服 (EN)</button>
+        </div>
+
+        <!-- 类型筛选 -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-rhodes-bg p-1 rounded-xl border border-rhodes-border">
+          <span class="text-[11px] font-mono text-slate-500 px-2 uppercase">Type</span>
+          <button data-type="all" onclick="setTypeFilter('all')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">全部类型</button>
+          <button data-type="limited" onclick="setTypeFilter('limited')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">限定池</button>
+          <button data-type="collab" onclick="setTypeFilter('collab')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">联动限定</button>
+          <button data-type="sidestory" onclick="setTypeFilter('sidestory')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">SideStory</button>
+          <button data-type="rerun" onclick="setTypeFilter('rerun')" class="type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all">复刻活动</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 1：交互时间轴视图 -->
+    <section id="view-timeline" class="space-y-6">
+      <div class="rounded-2xl bg-rhodes-card border border-rhodes-border p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-rhodes-cyan"></span>
+            <h2 class="text-base sm:text-lg font-bold text-white">双服时间轴轨道 (2026.12 - 2027.05)</h2>
+          </div>
+          <span class="text-xs text-slate-400 hidden sm:inline">提示：悬停色块查看速览，点击色块展开下方完整情报</span>
+        </div>
+
+        <!-- 可横向滚动的时间轴容器 -->
+        <div class="overflow-x-auto pb-3">
+          <div id="timeline-canvas" class="min-w-[820px] relative select-none">
+            <!-- 月份刻度头部 -->
+            <div id="timeline-months" class="grid grid-cols-6 border-b border-rhodes-border pb-2 mb-3 text-xs font-mono text-slate-400">
+              <!-- JS 填充 -->
+            </div>
+
+            <!-- 轨道区域 -->
+            <div class="relative">
+              <!-- 背景月份辅助竖线 -->
+              <div class="absolute inset-0 grid grid-cols-6 pointer-events-none">
+                <div class="border-r border-rhodes-border/40"></div>
+                <div class="border-r border-rhodes-border/40"></div>
+                <div class="border-r border-rhodes-border/40"></div>
+                <div class="border-r border-rhodes-border/40"></div>
+                <div class="border-r border-rhodes-border/40"></div>
+                <div></div>
+              </div>
+
+              <!-- 今日动态竖向虚线标记 -->
+              <div id="today-marker" class="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center">
+                <div id="today-marker-label" class="px-2 py-0.5 rounded bg-rhodes-cyan text-slate-950 font-mono text-[10px] font-bold shadow-lg shadow-cyan-500/30 whitespace-nowrap -translate-y-1">
+                  今日 --
+                </div>
+                <div class="w-px flex-1 border-l-2 border-dashed border-rhodes-cyan/90"></div>
+              </div>
+
+              <!-- 台服轨道 (TW) -->
+              <div id="track-tw-wrapper" class="mb-4">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-500/15 text-rhodes-cyan border border-cyan-500/30">TW</span>
+                  <span class="text-xs font-semibold text-slate-300">繁中台服轨道</span>
+                </div>
+                <div id="track-tw" class="relative h-20 rounded-xl bg-rhodes-bg/80 border border-rhodes-border tactical-stripes overflow-hidden">
+                  <!-- JS 填充色块 -->
+                </div>
+              </div>
+
+              <!-- 国际服轨道 (EN) -->
+              <div id="track-en-wrapper">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">EN</span>
+                  <span class="text-xs font-semibold text-slate-300">英文国际服轨道</span>
+                </div>
+                <div id="track-en" class="relative h-20 rounded-xl bg-rhodes-bg/80 border border-rhodes-border tactical-stripes overflow-hidden">
+                  <!-- JS 填充色块 -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方高亮详情情报面板 -->
+      <div id="detail-panel" class="rounded-2xl bg-rhodes-card border border-rhodes-border p-5 sm:p-6 relative overflow-hidden">
+        <!-- JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 视图 2：三服对照表格视图 -->
+    <section id="view-table" class="hidden rounded-2xl bg-rhodes-card border border-rhodes-border overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-rhodes-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-5 rounded-full bg-rhodes-cyan"></span>
+          <h2 class="text-base sm:text-lg font-bold text-white">三服排期对照总表</h2>
+        </div>
+        <span class="text-xs font-mono text-slate-400" id="table-count-badge">共 7 项节点</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[860px]">
+          <thead>
+            <tr class="bg-rhodes-bg/90 text-xs font-mono text-slate-400 uppercase border-b border-rhodes-border">
+              <th class="py-3.5 px-4">活动名称 / 节点</th>
+              <th class="py-3.5 px-3">类型</th>
+              <th class="py-3.5 px-3">UP干员 / 亮点</th>
+              <th class="py-3.5 px-3">陆服基准 (CN)</th>
+              <th class="py-3.5 px-3" id="th-tw">台服排期 (TW)</th>
+              <th class="py-3.5 px-3" id="th-en">国际服排期 (EN)</th>
+              <th class="py-3.5 px-4">战术囤抽建议</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-rhodes-border text-sm">
+            <!-- JS 动态渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 悬浮 Tooltip -->
+  <div id="floating-tooltip" class="fixed z-50 pointer-events-none hidden max-w-xs rounded-xl bg-slate-900/95 border border-rhodes-cyan/50 shadow-2xl shadow-black/70 p-3 backdrop-blur-md">
+    <div id="tooltip-content" class="space-y-1.5 text-xs"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 核心数据配置 (自动读取设备本地系统日期)
+    // =========================================================================
+    function getLocalTodayInfo() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      // 归一化至本地零点，确保天数差计算精确
+      const midnight = new Date(y, now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      return {
+        date: midnight,
+        ymd: `${y}-${m}-${d}`,
+        md: `${m}-${d}`,
+        cn: `${y}年${m}月${d}日`
+      };
+    }
+
+    const TODAY_INFO = getLocalTodayInfo();
+    const TODAY_STR = TODAY_INFO.ymd;
+    const TIMELINE_START = new Date('2026-12-01T00:00:00');
+    const TIMELINE_END = new Date('2027-05-31T23:59:59');
+    const TOTAL_MS = TIMELINE_END - TIMELINE_START;
+
+    const TYPE_META = {
+      limited: {
+        label: '限定池',
+        short: '限定',
+        bg: 'bg-rose-500/90',
+        border: 'border-rose-400',
+        badge: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        accent: '#f43f5e'
+      },
+      collab: {
+        label: '联动限定',
+        short: '联动',
+        bg: 'bg-amber-500/90',
+        border: 'border-amber-300',
+        badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        accent: '#f59e0b'
+      },
+      sidestory: {
+        label: 'SideStory / 常驻',
+        short: '常驻',
+        bg: 'bg-blue-500/85',
+        border: 'border-blue-400',
+        badge: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
+        accent: '#3b82f6'
+      },
+      rerun: {
+        label: '复刻活动',
+        short: '复刻',
+        bg: 'bg-purple-500/85',
+        border: 'border-purple-400',
+        badge: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        accent: '#a855f7'
+      }
+    };
+
+    const EVENTS = [
+      {
+        id: 'mh-pre',
+        title: '魔物猎人联动 / 12月前置档期',
+        shortTitle: '魔猎联动 / 前置',
+        type: 'collab',
+        typeDisplay: '联动 / 前置',
+        priority: false,
+        operators: ['魔物猎人联动(TW)', '故事集 Bolívar Diagnosed(EN)'],
+        highlights: '台服处于版本日程 #7 魔物猎人联动档期；国际服处于故事集「Bolívar Diagnosed」等前置档期',
+        cnDate: '已完成前置进度',
+        cnStatus: '确认',
+        twStart: '2026-12-05',
+        twEnd: '2026-12-19',
+        twNote: '官方日程 #7',
+        twStatus: '确认',
+        enStart: '2026-12-10',
+        enEnd: '2026-12-24',
+        enNote: '官方公告',
+        enStatus: '确认',
+        advice: '台服玩家注意控制手头资源，避免在夏活前耗尽合成玉。'
+      },
+      {
+        id: 'miuyin',
+        title: '【确定性混沌】谬因常驻池',
+        shortTitle: '谬因常驻池',
+        type: 'sidestory',
+        typeDisplay: 'SideStory / 常驻',
+        priority: false,
+        operators: ['谬因 (6★)'],
+        highlights: '常驻六星干员谬因实装',
+        cnDate: '2026年7月上旬',
+        cnStatus: '已实装',
+        twStart: '2026-12-22',
+        twEnd: '2027-01-05',
+        twNote: '排期测算',
+        twStatus: '推断',
+        enStart: '2027-01-02',
+        enEnd: '2027-01-16',
+        enNote: '排期测算',
+        enStatus: '推断',
+        advice: '常驻干员后续可歪或等进店，资源紧张的前辈建议跳过。'
+      },
+      {
+        id: 'jiushen-rerun',
+        title: 'SideStory「永不落幕·复刻」/ 酒神复刻池',
+        shortTitle: '永不落幕·复刻',
+        type: 'rerun',
+        typeDisplay: '复刻活动',
+        priority: false,
+        operators: ['酒神 (6★ 复刻)'],
+        highlights: 'SideStory 复刻与酒神卡池返场',
+        cnDate: '2026年7月中旬',
+        cnStatus: '已实装',
+        twStart: '2027-01-07',
+        twEnd: '2027-01-17',
+        twNote: '排期测算',
+        twStatus: '推断',
+        enStart: '2027-01-16',
+        enEnd: '2027-01-26',
+        enNote: '排期测算',
+        enStatus: '推断',
+        advice: '夏活前最后一个缓冲池，复刻可拿紫票与首通源石补给。'
+      },
+      {
+        id: 'summer-angelina',
+        title: '2026夏日嘉年华「直到大地变成一颗酸橙」/【车辙与风的归所】',
+        shortTitle: '夏活 · 予愿安洁莉娜',
+        type: 'limited',
+        typeDisplay: '限定池（高优先）',
+        priority: true,
+        operators: ['予愿安洁莉娜 (6★ 夏季限定)', '珊比 (6★ 陪跑)'],
+        highlights: '2026 夏日嘉年华限定寻访，含免费十连+每日单抽+许愿墙',
+        cnDate: '2026-08-01 ~ 2026-08-29（卡池至 08-15）',
+        cnStatus: '确认',
+        twStart: '2027-01-25',
+        twEnd: '2027-02-22',
+        twNote: '台服夏活测算',
+        twStatus: '推断',
+        enStart: '2027-01-20',
+        enEnd: '2027-02-17',
+        enNote: '国际服周年测算',
+        enStatus: '推断',
+        advice: '夏季限定干员，卡池结束后长期不复刻，赠送免费十连+每日单抽+许愿墙，核心囤抽目标！'
+      },
+      {
+        id: 'p3r-collab',
+        title: '【明日方舟×女神异闻录3 Reload】联动「月行水上」/【圣城春日学生寻访】',
+        shortTitle: 'P3R联动 · 结城理',
+        type: 'collab',
+        typeDisplay: '联动限定（高优先）',
+        priority: true,
+        operators: ['结城理 (6★ 联动限定)', '埃癸斯', '岳羽由加莉'],
+        highlights: 'P3R 版权联动，120 抽保底机制 + 约 20~30 抽联动福利',
+        cnDate: '2026-09-04 ~ 2026-09-25（卡池至 09-18）',
+        cnStatus: '确认',
+        twStart: '2027-02-25',
+        twEnd: '2027-03-18',
+        twNote: '排期测算',
+        twStatus: '推断',
+        enStart: '2027-03-04',
+        enEnd: '2027-03-25',
+        enNote: '排期测算',
+        enStatus: '推断',
+        advice: '联动池含 120 抽保底机制与约 20~30 抽联动福利，且版权联动复刻极难，务必预留保底预算。'
+      },
+      {
+        id: 'yesterday-sea',
+        title: 'SideStory「昨日海」',
+        shortTitle: 'SideStory 昨日海',
+        type: 'sidestory',
+        typeDisplay: 'SideStory / 常驻',
+        priority: false,
+        operators: ['当期常驻 6★ 干员'],
+        highlights: '联动与感谢庆典之间的常驻大型活动',
+        cnDate: '2026-10-09 ~ 2026-10-30',
+        cnStatus: '确认',
+        twStart: '2027-03-25',
+        twEnd: '2027-04-15',
+        twNote: '排期测算',
+        twStatus: '推断',
+        enStart: '2027-04-02',
+        enEnd: '2027-04-23',
+        enNote: '排期测算',
+        enStatus: '推断',
+        advice: '位于联动与感谢庆典之间的过渡期，适合回血攒玉。'
+      },
+      {
+        id: 'thankyou-talulah',
+        title: '2026感谢庆典「时间啊，向前！」/【将雪投火】',
+        shortTitle: '感谢庆典 · 塔露拉',
+        type: 'limited',
+        typeDisplay: '限定池（高优先）',
+        priority: true,
+        operators: ['塔露拉 (6★ 庆典限定)', '冻河 (6★ 陪跑)', '国度 (活动赠送 6★)'],
+        highlights: '超人气限定塔露拉实装，含感谢庆典免费十连、每日单抽与许愿墙',
+        cnDate: '2026-11-01 ~ 2026-11-22（卡池至 11-15）',
+        cnStatus: '确认',
+        twStart: '2027-04-28',
+        twEnd: '2027-05-19',
+        twNote: '台服庆典测算',
+        twStatus: '推断',
+        enStart: '2027-04-29',
+        enEnd: '2027-05-20',
+        enNote: '国际服庆典测算',
+        enStatus: '推断',
+        advice: '超人气限定「塔露拉」登场，且含感谢庆典免费十连、每日单抽与许愿墙，属于上半年的终极重头戏！'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 应用状态管理
+    // =========================================================================
+    const state = {
+      view: 'timeline',      // 'timeline' | 'table'
+      server: 'all',         // 'all' | 'tw' | 'en'
+      type: 'all',           // 'all' | 'limited' | 'collab' | 'sidestory' | 'rerun'
+      selectedId: 'summer-angelina'
+    };
+
+    // 工具函数：计算日期差（天）
+    function diffDays(fromStr, toStr) {
+      const a = new Date(fromStr + 'T00:00:00');
+      const b = new Date(toStr + 'T00:00:00');
+      return Math.ceil((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    // 工具函数：计算日期在时间轴上的百分比位置
+    function getPercent(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const clamped = Math.max(TIMELINE_START.getTime(), Math.min(TIMELINE_END.getTime(), d.getTime()));
+      return ((clamped - TIMELINE_START.getTime()) / TOTAL_MS) * 100;
+    }
+
+    function getStatusBadge(status) {
+      if (status === '确认' || status === '已实装') {
+        return `<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">【${status}】</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">【${status}】</span>`;
+    }
+
+    // =========================================================================
+    // 3. 渲染函数
+    // =========================================================================
+
+    // 渲染顶部 3 张限定倒计时卡片
+    function renderCountdowns() {
+      const targets = [
+        { id: 'summer-angelina', name: '予愿安洁莉娜', tag: '夏季限定', date: '2027-01-25', color: 'rose' },
+        { id: 'p3r-collab', name: '结城理 (P3R)', tag: '联动限定', date: '2027-02-25', color: 'amber' },
+        { id: 'thankyou-talulah', name: '塔露拉', tag: '感谢庆典限定', date: '2027-04-28', color: 'rose' }
+      ];
+
+      const container = document.getElementById('countdown-grid');
+      container.innerHTML = targets.map(t => {
+        const days = diffDays(TODAY_STR, t.date);
+        const isAmber = t.color === 'amber';
+        const borderClass = isAmber ? 'hover:border-amber-400/60' : 'hover:border-rose-400/60';
+        const badgeClass = isAmber ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        const numClass = isAmber ? 'text-amber-400' : 'text-rose-400';
+
+        // 根据剩余天数动态展示状态
+        let statusTop = 'T-Minus';
+        let statusMain = `${days}`;
+        let statusSub = '剩余天数';
+        let mainStyleClass = `text-2xl sm:text-3xl font-extrabold font-mono ${numClass} leading-none my-0.5`;
+
+        if (days === 0) {
+          statusTop = 'TODAY';
+          statusMain = '今日';
+          statusSub = '预计今日开启';
+          mainStyleClass = 'text-xl sm:text-2xl font-extrabold text-rhodes-cyan leading-none my-1';
+        } else if (days < 0) {
+          statusTop = 'STATUS';
+          statusMain = '已实装';
+          statusSub = '已过预测日期';
+          mainStyleClass = 'text-lg sm:text-xl font-extrabold text-emerald-400 leading-none my-1';
+        }
+
+        return `
+          <button onclick="selectEventAndJump('${t.id}')" class="text-left group rounded-xl bg-rhodes-bg/90 border border-rhodes-border ${borderClass} p-4 transition-all hover:-translate-y-0.5 flex items-center justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${badgeClass}">${t.tag}</span>
+                <span class="text-[11px] font-mono text-slate-500">TW 预计</span>
+              </div>
+              <div class="text-base font-bold text-white truncate group-hover:text-rhodes-cyan transition-colors">「${t.name}」</div>
+              <div class="text-xs font-mono text-slate-400">${t.date.replace(/-/g, '/')} 左右实装</div>
+            </div>
+            <div class="text-right shrink-0 pl-3 border-l border-rhodes-border">
+              <div class="text-[10px] font-mono text-slate-500 uppercase">${statusTop}</div>
+              <div class="${mainStyleClass}">${statusMain}</div>
+              <div class="text-[11px] text-slate-400">${statusSub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 渲染时间轴月份刻度与今日线
+    function renderTimelineBase() {
+      // 更新顶部系统日期显示
+      document.getElementById('live-system-date').textContent = TODAY_INFO.ymd;
+      document.getElementById('header-ref-date').textContent = TODAY_INFO.cn;
+
+      const months = ['2026.12', '2027.01', '2027.02', '2027.03', '2027.04', '2027.05'];
+      document.getElementById('timeline-months').innerHTML = months.map(m => `
+        <div class="px-2 font-semibold flex items-center justify-between">
+          <span>${m}</span>
+        </div>
+      `).join('');
+
+      const marker = document.getElementById('today-marker');
+      const markerLabel = document.getElementById('today-marker-label');
+
+      // 若系统日期在时间轴范围内，则动态定位并显示；超出范围则优雅隐藏
+      if (TODAY_INFO.date >= TIMELINE_START && TODAY_INFO.date <= TIMELINE_END) {
+        const todayPct = getPercent(TODAY_STR);
+        markerLabel.textContent = `今日 ${TODAY_INFO.md}`;
+        marker.style.left = `${todayPct}%`;
+        marker.style.transform = 'translateX(-50%)';
+        marker.classList.remove('hidden');
+      } else {
+        marker.classList.add('hidden');
+      }
+    }
+
+    // 渲染时间轴月份刻度与今日线
+    function renderTimelineBase() {
+      const months = ['2026.12', '2027.01', '2027.02', '2027.03', '2027.04', '2027.05'];
+      document.getElementById('timeline-months').innerHTML = months.map(m => `
+        <div class="px-2 font-semibold flex items-center justify-between">
+          <span>${m}</span>
+        </div>
+      `).join('');
+
+      const todayPct = getPercent(TODAY_STR);
+      const marker = document.getElementById('today-marker');
+      marker.style.left = `${todayPct}%`;
+      marker.style.transform = 'translateX(-50%)';
+    }
+
+    // 获取过滤后的事件
+    function getFilteredEvents() {
+      return EVENTS.filter(ev => {
+        if (state.type !== 'all' && ev.type !== state.type) return false;
+        return true;
+      });
+    }
+
+    // 渲染时间轴轨道
+    function renderTimeline() {
+      const filtered = getFilteredEvents();
+
+      // 控制轨道显隐
+      document.getElementById('track-tw-wrapper').style.display = (state.server === 'all' || state.server === 'tw') ? 'block' : 'none';
+      document.getElementById('track-en-wrapper').style.display = (state.server === 'all' || state.server === 'en') ? 'block' : 'none';
+
+      const renderTrackBars = (serverKey, containerId) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = filtered.map((ev, idx) => {
+          const startStr = serverKey === 'tw' ? ev.twStart : ev.enStart;
+          const endStr = serverKey === 'tw' ? ev.twEnd : ev.enEnd;
+          const left = getPercent(startStr);
+          const right = getPercent(endStr);
+          const width = Math.max(right - left, 4.5); // 保证最小可点击宽度
+          const meta = TYPE_META[ev.type];
+          const isSelected = ev.id === state.selectedId;
+          // 错落排布避免轻微重叠时遮挡
+          const topClass = idx % 2 === 0 ? 'top-2' : 'bottom-2';
+
+          return `
+            <div
+              onclick="selectEvent('${ev.id}')"
+              onmouseenter="showTooltip(event, '${ev.id}', '${serverKey}')"
+              onmousemove="moveTooltip(event)"
+              onmouseleave="hideTooltip()"
+              style="left: ${left}%; width: ${width}%;"
+              class="timeline-bar ${isSelected ? 'selected' : ''} absolute ${topClass} h-8 rounded-lg ${meta.bg} border ${meta.border} cursor-pointer px-2 flex items-center gap-1.5 overflow-hidden shadow-md"
+            >
+              ${ev.priority ? '<span class="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-pulse"></span>' : ''}
+              <span class="text-[11px] font-bold text-white truncate drop-shadow-sm">${ev.shortTitle}</span>
+            </div>
+          `;
+        }).join('');
+      };
+
+      renderTrackBars('tw', 'track-tw');
+      renderTrackBars('en', 'track-en');
+    }
+
+    // 渲染下方详情面板
+    function renderDetailPanel() {
+      const ev = EVENTS.find(e => e.id === state.selectedId) || EVENTS[0];
+      const meta = TYPE_META[ev.type];
+      const panel = document.getElementById('detail-panel');
+
+      panel.innerHTML = `
+        <div class="absolute top-0 left-0 w-1.5 h-full" style="background-color: ${meta.accent}"></div>
+        <div class="pl-3 space-y-5">
+          <!-- 标题行 -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold border ${meta.badge}">${ev.typeDisplay}</span>
+                ${ev.priority ? '<span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">★ 核心囤抽节点</span>' : ''}
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug">${ev.title}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5 sm:justify-end">
+              ${ev.operators.map(op => `
+                <span class="px-2.5 py-1 rounded-lg bg-rhodes-bg border border-rhodes-border text-xs font-semibold text-slate-200">${op}</span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 三服时间对比卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-rhodes-bg border border-rhodes-border p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-slate-400">陆服基准 (CN)</span>
+                ${getStatusBadge(ev.cnStatus)}
+              </div>
+              <div class="text-sm font-mono font-semibold text-slate-200">${ev.cnDate}</div>
+            </div>
+
+            <div class="rounded-xl bg-rhodes-bg border border-cyan-500/30 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-rhodes-cyan">繁中台服 (TW)</span>
+                ${getStatusBadge(ev.twStatus)}
+              </div>
+              <div class="text-sm font-mono font-semibold text-white">${ev.twStart} ~ ${ev.twEnd}</div>
+              <div class="text-[11px] text-slate-400">${ev.twNote}</div>
+            </div>
+
+            <div class="rounded-xl bg-rhodes-bg border border-indigo-500/30 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-indigo-300">英文国际服 (EN)</span>
+                ${getStatusBadge(ev.enStatus)}
+              </div>
+              <div class="text-sm font-mono font-semibold text-white">${ev.enStart} ~ ${ev.enEnd}</div>
+              <div class="text-[11px] text-slate-400">${ev.enNote}</div>
+            </div>
+          </div>
+
+          <!-- 囤抽建议 -->
+          <div class="rounded-xl bg-rhodes-elevated/80 border border-rhodes-border p-4 flex items-start gap-3">
+            <div class="p-2 rounded-lg bg-cyan-500/15 text-rhodes-cyan shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-mono font-bold text-rhodes-cyan uppercase tracking-wider">PRTS 战术囤抽建议</div>
+              <p class="text-sm text-slate-200 leading-relaxed">${ev.advice}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 渲染三服对照表格
+    function renderTable() {
+      const filtered = getFilteredEvents();
+      document.getElementById('table-count-badge').textContent = `共 ${filtered.length} 项节点`;
+
+      const showTW = state.server === 'all' || state.server === 'tw';
+      const showEN = state.server === 'all' || state.server === 'en';
+      document.getElementById('th-tw').style.display = showTW ? '' : 'none';
+      document.getElementById('th-en').style.display = showEN ? '' : 'none';
+
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = filtered.map(ev => {
+        const meta = TYPE_META[ev.type];
+        const rowHighlight = ev.type === 'limited'
+          ? 'bg-rose-500/[0.06] hover:bg-rose-500/[0.11]'
+          : ev.type === 'collab' && ev.priority
+            ? 'bg-amber-500/[0.05] hover:bg-amber-500/[0.10]'
+            : 'hover:bg-rhodes-elevated/60';
+
+        return `
+          <tr class="${rowHighlight} transition-colors">
+            <td class="py-3.5 px-4 font-semibold text-white max-w-[240px]">
+              <div class="flex items-start gap-2">
+                <span class="w-1.5 h-4 rounded-full mt-1 shrink-0" style="background-color: ${meta.accent}"></span>
+                <span>${ev.title}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-xs font-mono border ${meta.badge}">${meta.short}</span>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="flex flex-wrap gap-1 max-w-[200px]">
+                ${ev.operators.map(op => `<span class="px-1.5 py-0.5 rounded bg-rhodes-bg border border-rhodes-border text-[11px] text-slate-300">${op}</span>`).join('')}
+              </div>
+            </td>
+            <td class="py-3.5 px-3 font-mono text-xs text-slate-300">
+              <div>${ev.cnDate}</div>
+              <div class="mt-1">${getStatusBadge(ev.cnStatus)}</div>
+            </td>
+            <td class="py-3.5 px-3 font-mono text-xs text-slate-200 whitespace-nowrap" style="display: ${showTW ? '' : 'none'}">
+              <div>${ev.twStart}</div>
+              <div class="text-slate-400">~ ${ev.twEnd}</div>
+              <div class="mt-1">${getStatusBadge(ev.twStatus)}</div>
+            </td>
+            <td class="py-3.5 px-3 font-mono text-xs text-slate-200 whitespace-nowrap" style="display: ${showEN ? '' : 'none'}">
+              <div>${ev.enStart}</div>
+              <div class="text-slate-400">~ ${ev.enEnd}</div>
+              <div class="mt-1">${getStatusBadge(ev.enStatus)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-300 max-w-[240px] leading-relaxed">${ev.advice}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 同步按钮高亮状态
+    function updateControlsUI() {
+      const btnTL = document.getElementById('btn-view-timeline');
+      const btnTB = document.getElementById('btn-view-table');
+      const activeViewCls = 'bg-rhodes-cyan text-slate-950 shadow-md shadow-cyan-500/20';
+      const inactiveViewCls = 'text-slate-400 hover:text-white';
+
+      btnTL.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${state.view === 'timeline' ? activeViewCls : inactiveViewCls}`;
+      btnTB.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${state.view === 'table' ? activeViewCls : inactiveViewCls}`;
+
+      document.getElementById('view-timeline').classList.toggle('hidden', state.view !== 'timeline');
+      document.getElementById('view-table').classList.toggle('hidden', state.view !== 'table');
+
+      document.querySelectorAll('.server-btn').forEach(btn => {
+        const active = btn.dataset.server === state.server;
+        btn.className = `server-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${active ? 'bg-rhodes-elevated text-rhodes-cyan border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200 border border-transparent'}`;
+      });
+
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        const active = btn.dataset.type === state.type;
+        btn.className = `type-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${active ? 'bg-rhodes-elevated text-white border border-slate-500/50' : 'text-slate-400 hover:text-slate-200 border border-transparent'}`;
+      });
+    }
+
+    // =========================================================================
+    // 4. 交互事件处理
+    // =========================================================================
+    function setView(v) {
+      state.view = v;
+      updateControlsUI();
+    }
+
+    function setServerFilter(s) {
+      state.server = s;
+      updateControlsUI();
+      renderTimeline();
+      renderTable();
+    }
+
+    function setTypeFilter(t) {
+      state.type = t;
+      const filtered = getFilteredEvents();
+      if (filtered.length > 0 && !filtered.some(e => e.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+      }
+      updateControlsUI();
+      renderTimeline();
+      renderDetailPanel();
+      renderTable();
+    }
+
+    function selectEvent(id) {
+      state.selectedId = id;
+      renderTimeline();
+      renderDetailPanel();
+    }
+
+    function selectEventAndJump(id) {
+      state.type = 'all';
+      state.view = 'timeline';
+      state.selectedId = id;
+      updateControlsUI();
+      renderTimeline();
+      renderDetailPanel();
+      renderTable();
+      document.getElementById('detail-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Tooltip 逻辑
+    function showTooltip(e, id, serverKey) {
+      const ev = EVENTS.find(item => item.id === id);
+      if (!ev) return;
+      const meta = TYPE_META[ev.type];
+      const range = serverKey === 'tw' ? `${ev.twStart} ~ ${ev.twEnd}` : `${ev.enStart} ~ ${ev.enEnd}`;
+      const status = serverKey === 'tw' ? ev.twStatus : ev.enStatus;
+      const srvLabel = serverKey === 'tw' ? '台服 (TW)' : '国际服 (EN)';
+
+      const tooltip = document.getElementById('floating-tooltip');
+      document.getElementById('tooltip-content').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-white">${ev.shortTitle}</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${meta.badge}">${meta.short}</span>
+        </div>
+        <div class="font-mono text-[11px] text-rhodes-cyan">${srvLabel}: ${range} 【${status}】</div>
+        <div class="text-slate-300 text-[11px]">UP: ${ev.operators.join(' / ')}</div>
+      `;
+      tooltip.classList.remove('hidden');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById('floating-tooltip');
+      const pad = 14;
+      let x = e.clientX + pad;
+      let y = e.clientY + pad;
+      if (x + 280 > window.innerWidth) x = e.clientX - 280 - pad;
+      if (y + 110 > window.innerHeight) y = e.clientY - 110 - pad;
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('floating-tooltip').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. 初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCountdowns();
+      renderTimelineBase();
+      updateControlsUI();
+      renderTimeline();
+      renderDetailPanel();
+      renderTable();
+    });
+  </script>
+</body>
+</html>
