@@ -394,7 +394,7 @@
         id: 'mh-pre',
         title: '魔物猎人联动 / 12月前置档期',
         shortTitle: '魔物猎人联动 / 前置',
-        cardUp: '魔物猎人联动(TW) / 故事集(EN)',
+        hideUp: true,
         type: 'collab',
         typeDisplay: '联动 / 前置',
         priority: false,
@@ -416,7 +416,6 @@
         id: 'miuyin',
         title: '【确定性混沌】谬因常驻池',
         shortTitle: '确定性混沌',
-        cardUp: '谬因 (6★)',
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
         priority: false,
@@ -438,7 +437,6 @@
         id: 'jiushen-rerun',
         title: 'SideStory「永不落幕·复刻」/ 酒神复刻池',
         shortTitle: '永不落幕·复刻',
-        cardUp: '酒神 (6★ 复刻)',
         type: 'rerun',
         typeDisplay: '复刻活动',
         priority: false,
@@ -461,7 +459,6 @@
         title: '2026夏日嘉年华「直到大地变成一颗酸橙」/【车辙与风的归所】',
         shortTitle: '直到大地变成一颗酸橙',
         cardTag: '夏季限定',
-        cardUp: '予愿安洁莉娜 / 珊比',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -484,7 +481,6 @@
         title: '【明日方舟×女神异闻录3 Reload】联动「月行水上」/【圣城春日学生寻访】',
         shortTitle: '月行水上',
         cardTag: '联动限定',
-        cardUp: '结城理 / 埃癸斯 / 岳羽由加莉',
         type: 'collab',
         typeDisplay: '联动限定（高优先）',
         priority: true,
@@ -506,7 +502,7 @@
         id: 'yesterday-sea',
         title: 'SideStory「昨日海」',
         shortTitle: '昨日海',
-        cardUp: '当期常驻 6★ 干员',
+        hideUp: true,
         type: 'sidestory',
         typeDisplay: 'SideStory / 常驻',
         priority: false,
@@ -529,7 +525,6 @@
         title: '2026感谢庆典「时间啊，向前！」/【将雪投火】',
         shortTitle: '时间啊，向前！',
         cardTag: '感谢庆典限定',
-        cardUp: '塔露拉 / 冻河',
         type: 'limited',
         typeDisplay: '限定池（高优先）',
         priority: true,
@@ -585,6 +580,15 @@
     // =========================================================================
     // 3. 渲染函数
     // =========================================================================
+
+    function getCardUpText(ev) {
+      if (ev.hideUp || !Array.isArray(ev.operators)) return '';
+      return ev.operators
+        .filter(op => !op.includes('活动赠送'))
+        .map(op => op.replace(/\s*\([^)]*\)/g, '').trim())
+        .filter(Boolean)
+        .join(' / ');
+    }
 
     // 渲染顶部 3 张动态倒计时卡片（自动从 EVENTS 筛选，过期自动顺延递补）
     function renderCountdowns() {
@@ -644,7 +648,7 @@
         const theme = cardThemes[ev.type] || cardThemes.limited;
         const displayName = ev.shortTitle;
         const displayTag = ev.cardTag || TYPE_META[ev.type].label;
-        const displayUp = ev.cardUp || (ev.operators && ev.operators[0]) || '';
+        const displayUp = getCardUpText(ev);
         const upPrefix = (ev.type === 'limited' || ev.type === 'collab') && ev.priority ? '限定 UP' : '当期 UP';
         const srvStatusText = status === '确认' ? `${srvTag} 确认` : `${srvTag} 预计`;
 
